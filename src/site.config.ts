@@ -13,14 +13,14 @@ export const site = {
   engineering: {
     title: 'Engineering',
     door: 'Hardware, test automation and machine vision.',
-    tagline: 'Electronics engineer. I build the hardware that lets other people test, measure and see.',
+    tagline: 'Engineer, maker, tinkerer.',
   },
 
   music: {
     title: 'Music',
     door: 'Guitar, synthwave and heavy metal.',
     heading: 'Jippen Rocks',
-    tagline: 'Guitarist and songwriter. All my projects and links in one place.',
+    tagline: 'Guitarist and songwriter.',
   },
 
   about: {

@@ -8,7 +8,7 @@ coverAlt: Orange printed bracket holding an audio interface under a desk
 gallery:
   - src: ../../assets/engineering/audio-mount-pedalboard.jpg
     alt: Orange bracket holding a patch bay under a pedalboard
-order: 17
+order: 18
 ---
 
 Small parts, daily use.

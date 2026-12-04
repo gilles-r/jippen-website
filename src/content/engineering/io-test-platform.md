@@ -10,9 +10,6 @@ coverAlt: Stack of green I/O boards with red relays
 order: 1
 ---
 
-A family of boards, each with one job: switch or read 230 VAC, switch or read low voltage, read analog
-through an ADC, drive analog through a DAC.
-
-Boards stack and talk I²C, each with its own DIP-switch address, so one box can hold exactly the I/O
-a unit needs. An mbed or STM32 Nucleo runs the stack and exposes every pin over MQTT. QA engineers no
-longer need the unit on their desk.
+Modular boards that each handle one type of signal, stacked together to match whatever unit needs
+testing. Everything is controllable over the network, so QA engineers can run tests remotely, or
+fully automated, without the unit on their desk.

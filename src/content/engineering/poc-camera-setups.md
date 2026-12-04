@@ -14,4 +14,4 @@ Capture what the customer needs, then work out camera, lens and lighting within 
 Model the whole setup in Fusion 360, print the custom mounts, wire it, calibrate it with test
 patterns and test it in the Design Lab. Then install it on site.
 
-Yes, the photos are from a phone. I'm aware of the irony.
+Yes, the photo is from a phone. I'm aware of the irony.
