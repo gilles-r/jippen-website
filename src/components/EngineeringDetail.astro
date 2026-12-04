@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { isPersonal } from '../lib/collections';
+import { pageUrl } from '../lib/url';
+
+interface Props { entry: CollectionEntry<'engineering'> }
+const { data } = Astro.props.entry;
+const personal = isPersonal(data.employer);
+---
+
+<article class="detail" data-detail>
+  <a class="back" href={pageUrl('engineering')}>← All projects</a>
+  <header class="detail-head">
+    <div class="detail-meta">
+      <span class:list={['badge', { 'badge-personal': personal }]}>{personal ? 'Personal project' : data.employer}</span>
+      <span>{data.period}</span>
+      {data.role && <span>{data.role}</span>}
+    </div>
+    <h1>{data.title}</h1>
+    <p class="muted" style="margin:0;max-width:60ch">{data.summary}</p>
+  </header>
+
+  <figure class="detail-cover">
+    <Image src={data.cover} alt={data.coverAlt} widths={[700, 1100, 1600]} sizes="(max-width: 1000px) 100vw, 980px" />
+  </figure>
+
+  <div class="detail-layout">
+    <div class="prose"><slot /></div>
+    <aside class="detail-aside">
+      {data.skills.length > 0 && (
+        <section>
+          <h2>Skills</h2>
+          <ul class="chips">{data.skills.map((s) => <li class="chip">{s}</li>)}</ul>
+        </section>
+      )}
+      {data.links.length > 0 && (
+        <section>
+          <h2>Links</h2>
+          <ul class="links">
+            {data.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a></li>)}
+          </ul>
+        </section>
+      )}
+    </aside>
+  </div>
+
+  {data.gallery.length > 0 && (
+    <div class="gallery">
+      {data.gallery.map((g) => (
+        <figure>
+          <Image src={g.src} alt={g.alt} widths={[500, 900, 1400]} sizes="(max-width: 700px) 100vw, 480px" />
+          {g.caption && <figcaption>{g.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  )}
+</article>

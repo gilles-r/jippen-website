@@ -1,0 +1,20 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EngineeringDetail from '../../components/EngineeringDetail.astro';
+import { getSorted } from '../../lib/collections';
+
+export async function getStaticPaths() {
+  const projects = await getSorted('engineering');
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Base title={entry.data.title} description={entry.data.summary} section="engineering" ogImage={entry.data.cover}>
+  <div class="container">
+    <EngineeringDetail entry={entry}><Content /></EngineeringDetail>
+  </div>
+</Base>

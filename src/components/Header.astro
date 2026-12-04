@@ -1,0 +1,22 @@
+---
+import { site } from '../site.config';
+import { pageUrl } from '../lib/url';
+
+interface Props { section: 'home' | 'engineering' | 'music' }
+const { section } = Astro.props;
+const items = [
+  { key: 'engineering', label: site.engineering.title, href: pageUrl('engineering') },
+  { key: 'music', label: site.music.title, href: pageUrl('music') },
+] as const;
+---
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href={pageUrl()}>{site.name}</a>
+    <nav aria-label="Main">
+      {items.map((i) => (
+        <a href={i.href} aria-current={section === i.key ? 'page' : undefined} data-section={i.key}>{i.label}</a>
+      ))}
+    </nav>
+  </div>
+</header>

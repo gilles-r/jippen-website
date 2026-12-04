@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProjectModal from '../components/ProjectModal.astro';
+
+type Section = 'home' | 'engineering' | 'music';
+interface Props {
+  title?: string;
+  description?: string;
+  section?: Section;
+  /** Link-preview image: an imported image, or a path in /public. */
+  ogImage?: ImageMetadata | string;
+  chrome?: boolean;
+}
+
+const { title, description = site.description, section = 'home', ogImage, chrome = true } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+
+let ogPath: string;
+if (ogImage && typeof ogImage !== 'string') {
+  ogPath = (await getImage({ src: ogImage, width: 1200, format: 'jpg' })).src;
+} else {
+  const fallback = section === 'home' ? 'og-default.png' : `og-${section}.png`;
+  ogPath = url(ogImage ?? fallback);
+}
+const ogUrl = new URL(ogPath, Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body data-section={section}>
+    {chrome && <Header section={section} />}
+    <main>
+      <slot />
+    </main>
+    {chrome && <Footer section={section} />}
+    <ProjectModal />
+  </body>
+</html>
+
+<script>
+  // Click-to-load music players: the third-party iframe is only created when the visitor asks for it.
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-embed-src]');
+    if (!btn) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = btn.dataset.embedSrc!;
+    iframe.title = btn.dataset.embedTitle || 'Embedded player';
+    iframe.className = 'embed-frame' + (btn.dataset.embedVideo ? ' video' : '');
+    if (btn.dataset.embedHeight) iframe.height = btn.dataset.embedHeight;
+    iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    iframe.loading = 'lazy';
+    iframe.allowFullscreen = true;
+    btn.replaceWith(iframe);
+  });
+</script>

@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import SkillFilter from '../../components/SkillFilter.astro';
+import { site } from '../../site.config';
+import { getSorted, isPersonal } from '../../lib/collections';
+import { pageUrl, url } from '../../lib/url';
+
+const projects = await getSorted('engineering');
+
+// Skills ordered by how often they appear, then alphabetically.
+const counts = new Map<string, number>();
+projects.forEach((p) => p.data.skills.forEach((s) => counts.set(s, (counts.get(s) ?? 0) + 1)));
+const skills = [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b));
+
+const employerLabel = (e: string) => (isPersonal(e) ? 'Personal' : e);
+const employers = [...new Set(projects.map((p) => employerLabel(p.data.employer)))];
+const socials = site.socials.filter((s) => s.section !== 'music');
+---
+
+<Base title={site.engineering.title} description={site.engineering.tagline} section="engineering">
+  <div class="container">
+    <section class="hero">
+      <p class="eyebrow">{site.engineering.title}</p>
+      <h1>{site.name}</h1>
+      <p class="lead">{site.engineering.tagline}</p>
+      <p class="intro">{site.engineering.intro}</p>
+      <div class="actions">
+        {site.engineering.cv && <a class="btn" href={url(site.engineering.cv)} download>Download CV</a>}
+        <a class="btn btn-ghost" href={`mailto:${site.email}`}>Get in touch</a>
+        {socials.map((s) => <a href={s.url} target="_blank" rel="me noopener">{s.label}</a>)}
+      </div>
+    </section>
+
+    <h2 class="visually-hidden">Projects</h2>
+    <SkillFilter skills={skills} employers={employers} total={projects.length} />
+
+    <ul class="grid">
+      {projects.map((p) => (
+        <li data-filter-item data-skills={p.data.skills.join('|')} data-employer={employerLabel(p.data.employer)}>
+          <ProjectCard
+            href={pageUrl(`engineering/${p.id}`)}
+            title={p.data.title}
+            summary={p.data.summary}
+            image={p.data.cover}
+            alt={p.data.coverAlt}
+            badge={employerLabel(p.data.employer)}
+            personal={isPersonal(p.data.employer)}
+            meta={p.data.period}
+            tags={p.data.skills.slice(0, 4)}
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

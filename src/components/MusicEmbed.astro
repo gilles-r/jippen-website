@@ -1,0 +1,31 @@
+---
+import { embedSrc, defaultHeight, platformLabel, type Platform } from '../lib/embeds';
+
+interface Props { platform: Platform; url: string; title?: string; height?: number }
+const { platform, url, title, height } = Astro.props;
+const src = embedSrc(platform, url);
+const isVideo = platform === 'youtube';
+const h = height ?? defaultHeight(platform, url);
+const label = title ?? `Listen on ${platformLabel[platform]}`;
+---
+
+{
+  src ? (
+    <button
+      type="button"
+      class="embed-facade"
+      data-embed-src={src}
+      data-embed-title={label}
+      data-embed-height={isVideo ? undefined : String(h)}
+      data-embed-video={isVideo ? '1' : undefined}
+    >
+      <span class="play" aria-hidden="true">▶</span>
+      <span class="label">
+        <strong>{label}</strong>
+        <small>Loads the {platformLabel[platform]} player (content from a third party)</small>
+      </span>
+    </button>
+  ) : (
+    <a href={url} target="_blank" rel="noopener">{label} ↗</a>
+  )
+}

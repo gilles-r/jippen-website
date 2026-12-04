@@ -1,0 +1,62 @@
+---
+// Filter chips for the engineering grid. Skills: match any selected. Employer: single choice.
+interface Props { skills: string[]; employers: string[]; total: number }
+const { skills, employers, total } = Astro.props;
+---
+
+<div class="filter" id="filter" data-total={total}>
+  <div class="filter-row" role="group" aria-label="Filter by skill">
+    <span class="filter-label">Skills</span>
+    {skills.map((s) => <button type="button" class="chip" data-skill={s} aria-pressed="false">{s}</button>)}
+  </div>
+  {employers.length > 1 && (
+    <div class="filter-row" role="group" aria-label="Filter by employer">
+      <span class="filter-label">Where</span>
+      {employers.map((e) => <button type="button" class="chip" data-employer={e} aria-pressed="false">{e}</button>)}
+    </div>
+  )}
+  <p class="filter-status" aria-live="polite"></p>
+</div>
+
+<script>
+  const root = document.getElementById('filter');
+  if (root) {
+    const items = [...document.querySelectorAll<HTMLElement>('[data-filter-item]')];
+    const status = root.querySelector('.filter-status') as HTMLElement;
+    const skills = new Set<string>();
+    let employer: string | null = null;
+
+    const apply = () => {
+      let shown = 0;
+      for (const li of items) {
+        const itemSkills = (li.dataset.skills ?? '').split('|');
+        const okSkill = skills.size === 0 || itemSkills.some((s) => skills.has(s));
+        const okEmp = !employer || li.dataset.employer === employer;
+        li.hidden = !(okSkill && okEmp);
+        if (!li.hidden) shown++;
+      }
+      root.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(skills.has(b.dataset.skill!))));
+      root.querySelectorAll<HTMLButtonElement>('[data-employer]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.employer === employer)));
+      const active = skills.size > 0 || employer;
+      status.innerHTML = active
+        ? `Showing ${shown} of ${items.length} projects · <button type="button" data-clear>Clear filters</button>`
+        : '';
+    };
+
+    root.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      if (b.dataset.skill) {
+        skills.has(b.dataset.skill) ? skills.delete(b.dataset.skill) : skills.add(b.dataset.skill);
+      } else if (b.dataset.employer) {
+        employer = employer === b.dataset.employer ? null : b.dataset.employer;
+      } else if ('clear' in b.dataset) {
+        skills.clear();
+        employer = null;
+      }
+      apply();
+    });
+  }
+</script>

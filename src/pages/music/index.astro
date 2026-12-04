@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { site } from '../../site.config';
+import { getSorted } from '../../lib/collections';
+import { pageUrl } from '../../lib/url';
+
+const items = await getSorted('music');
+const socials = site.socials.filter((s) => s.section !== 'engineering');
+---
+
+<Base title={site.music.title} description={site.music.tagline} section="music">
+  <div class="container">
+    <section class="hero">
+      <p class="eyebrow">{site.music.title}</p>
+      <h1>{site.name}</h1>
+      <p class="lead">{site.music.tagline}</p>
+      <p class="intro">{site.music.intro}</p>
+      <div class="actions">
+        <a class="btn btn-ghost" href={`mailto:${site.email}`}>Get in touch</a>
+        {socials.map((s) => <a href={s.url} target="_blank" rel="me noopener">{s.label}</a>)}
+      </div>
+    </section>
+
+    <h2 class="visually-hidden">Projects</h2>
+    <ul class="grid">
+      {items.map((m) => (
+        <li>
+          <ProjectCard
+            href={pageUrl(`music/${m.id}`)}
+            title={m.data.title}
+            summary={m.data.summary}
+            image={m.data.cover}
+            alt={m.data.coverAlt}
+            badge={m.data.type}
+            meta={[m.data.artist, m.data.date].filter(Boolean).join(' · ')}
+            square
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

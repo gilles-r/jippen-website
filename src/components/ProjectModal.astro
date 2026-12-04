@@ -1,0 +1,95 @@
+---
+// One shared <dialog>. Cards with [data-modal-link] open their detail page inside it.
+// The URL changes to the project's own page, so it can be shared; Back closes the modal.
+// Without JavaScript the links just navigate to the full page.
+---
+
+<dialog class="modal" id="project-modal" aria-label="Project details">
+  <div class="modal-bar">
+    <button type="button" class="modal-close" aria-label="Close">×</button>
+  </div>
+  <div class="modal-content"></div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('project-modal') as HTMLDialogElement;
+  const content = dialog.querySelector('.modal-content') as HTMLElement;
+  const closeBtn = dialog.querySelector('.modal-close') as HTMLButtonElement;
+  const cache = new Map<string, { html: string; title: string; section: string }>();
+  const baseTitle = document.title;
+  const baseSection = document.body.dataset.section ?? '';
+  let pushed = false;
+  let lastFocus: HTMLElement | null = null;
+
+  async function load(href: string) {
+    const hit = cache.get(href);
+    if (hit) return hit;
+    const res = await fetch(href);
+    if (!res.ok) throw new Error(String(res.status));
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const detail = doc.querySelector('[data-detail]');
+    if (!detail) throw new Error('no detail');
+    const entry = { html: detail.outerHTML, title: doc.title, section: doc.body.dataset.section ?? '' };
+    cache.set(href, entry);
+    return entry;
+  }
+
+  async function open(href: string, push: boolean) {
+    lastFocus = document.activeElement as HTMLElement;
+    content.innerHTML = '<p class="modal-loading">Loading…</p>';
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add('modal-open');
+    if (push) {
+      history.pushState({ modal: href }, '', href);
+      pushed = true;
+    }
+    try {
+      const entry = await load(href);
+      content.innerHTML = entry.html;
+      dialog.dataset.section = entry.section;
+      document.title = entry.title;
+      dialog.scrollTop = 0;
+      closeBtn.focus();
+    } catch {
+      location.href = href; // fall back to a normal page load
+    }
+  }
+
+  function teardown() {
+    document.body.classList.remove('modal-open');
+    document.title = baseTitle;
+    document.body.dataset.section = baseSection;
+    content.innerHTML = ''; // stops any playing embeds
+    lastFocus?.focus();
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-modal-link]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    open(a.href, true);
+  });
+
+  closeBtn.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close(); // click on backdrop
+  });
+
+  dialog.addEventListener('close', () => {
+    teardown();
+    if (pushed) {
+      pushed = false;
+      history.back();
+    }
+  });
+
+  window.addEventListener('popstate', (e) => {
+    if (e.state?.modal) {
+      pushed = true;
+      open(e.state.modal, false);
+    } else if (dialog.open) {
+      pushed = false; // the browser already went back
+      dialog.close();
+    }
+  });
+</script>
