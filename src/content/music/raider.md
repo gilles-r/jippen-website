@@ -18,5 +18,5 @@ links:
     url: https://www.facebook.com/RaiderBandOfficial
   - label: Instagram
     url: https://www.instagram.com/raiderbandofficial/
-order: 3
+order: 4
 ---

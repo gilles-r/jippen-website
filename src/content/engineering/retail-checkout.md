@@ -5,12 +5,12 @@ employer: Robovision
 period: 2021 – 2024
 role: Hardware engineer
 skills: [Machine vision, Optics, Fusion 360, 3D printing]
-cover: ../../assets/engineering/retail-cart.jpg
-coverAlt: Shopping cart fitted with camera arms
+cover: ../../assets/engineering/retail-checkout.jpg
+coverAlt: Self-checkout counter with an overhead camera and a screen
 gallery:
-  - src: ../../assets/engineering/retail-checkout.jpg
-    alt: Self-checkout counter with an overhead camera and a screen
-    caption: Self-checkout demo.
+  - src: ../../assets/engineering/retail-cart.jpg
+    alt: Shopping cart fitted with camera arms
+    caption: Smart cart.
 order: 5
 ---
 

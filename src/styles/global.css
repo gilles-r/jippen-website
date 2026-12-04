@@ -149,7 +149,7 @@ button.chip[aria-pressed='true'] { background: var(--accent); color: var(--on-ac
 
 /* ───────────── Section pages ───────────── */
 .hero { display: grid; gap: 24px; margin: 44px 0 36px; }
-@media (min-width: 860px) { .hero { grid-template-columns: 1fr 300px; align-items: end; } }
+@media (min-width: 860px) { .hero { grid-template-columns: 1fr 300px; align-items: end; } .hero.wide-aside { grid-template-columns: 1fr 420px; } }
 .hero h1 { font-size: clamp(32px, 5.5vw, 60px); margin: 6px 0 12px; letter-spacing: 0.05em; font-weight: 800; font-stretch: 112.5%; }
 .hero p { color: var(--dim); max-width: 54ch; }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
@@ -163,6 +163,13 @@ button.chip[aria-pressed='true'] { background: var(--accent); color: var(--on-ac
 .filter { display: grid; gap: 10px; margin-bottom: 24px; }
 .filter-row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
 .filter-row .label { min-width: 64px; }
+.filter-fold > summary { list-style: none; width: fit-content; }
+.filter-fold > summary::-webkit-details-marker { display: none; }
+.filter-fold > summary::before { content: '+ '; }
+.filter-fold[open] > summary::before { content: '− '; }
+.filter-fold[open] > summary { margin-bottom: 12px; }
+.filter-rows { display: grid; gap: 10px; }
+@media (min-width: 760px) { .filter-fold > summary { display: none; } }
 .filter-status { font-size: 12px; color: var(--dim); min-height: 1.4em; }
 .filter-status button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 
@@ -203,6 +210,9 @@ button.chip[aria-pressed='true'] { background: var(--accent); color: var(--on-ac
 .timeline strong { color: var(--accent); font-weight: 600; }
 
 /* Music hub */
+.hero-photo { margin: 0; }
+.hero-photo .media { aspect-ratio: 3 / 2; border: 0; }
+.status-tag { display: inline-block; vertical-align: middle; margin-left: 10px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); border: 1px solid var(--line); padding: 1px 6px; font-weight: 400; }
 .acts { display: grid; gap: 14px; list-style: none; padding: 0; margin: 0; }
 .act { display: grid; gap: 16px; padding: 14px; align-items: center; }
 @media (min-width: 760px) { .act { grid-template-columns: 120px 1fr auto; } }

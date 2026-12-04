@@ -5,6 +5,9 @@ const { skills, employers } = Astro.props;
 ---
 
 <div class="filter" id="filter">
+  <details class="filter-fold" data-filter-fold>
+  <summary class="btn">Filter projects <span data-filter-active></span></summary>
+  <div class="filter-rows">
   <div class="filter-row" role="group" aria-label="Filter by skill">
     <span class="label">Skills</span>
     <span class="chips">{skills.map((s) => <button type="button" class="chip" data-skill={s} aria-pressed="false">{s}</button>)}</span>
@@ -15,6 +18,8 @@ const { skills, employers } = Astro.props;
       <span class="chips">{employers.map((e) => <button type="button" class="chip" data-employer={e} aria-pressed="false">{e}</button>)}</span>
     </div>
   )}
+  </div>
+  </details>
   <p class="filter-status" aria-live="polite"></p>
 </div>
 
@@ -24,6 +29,13 @@ const { skills, employers } = Astro.props;
     const items = [...document.querySelectorAll<HTMLElement>('[data-filter-item]')];
     const status = root.querySelector('.filter-status') as HTMLElement;
     const count = document.querySelector<HTMLElement>('[data-project-count] .count');
+    const fold = root.querySelector<HTMLDetailsElement>('[data-filter-fold]')!;
+    const activeCount = root.querySelector<HTMLElement>('[data-filter-active]')!;
+    // Desktop: always open (the summary is hidden). Phones: folded until tapped.
+    const wide = matchMedia('(min-width: 760px)');
+    const syncFold = () => { if (wide.matches) fold.open = true; };
+    syncFold();
+    wide.addEventListener('change', syncFold);
     const skills = new Set<string>();
     let employer: string | null = null;
 
@@ -41,7 +53,9 @@ const { skills, employers } = Astro.props;
       root.querySelectorAll<HTMLButtonElement>('[data-employer]').forEach((b) =>
         b.setAttribute('aria-pressed', String(b.dataset.employer === employer)));
       if (count) count.textContent = String(shown).padStart(2, '0');
-      const active = skills.size > 0 || employer;
+      const n = skills.size + (employer ? 1 : 0);
+      activeCount.textContent = n ? `(${n})` : '';
+      const active = n > 0;
       status.innerHTML = active
         ? `Showing ${shown} of ${items.length} · <button type="button" data-clear>Clear filters</button>`
         : '';
