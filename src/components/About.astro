@@ -1,6 +1,7 @@
 ---
 import aboutPhoto from '../assets/about/on-site.jpg';
 import { site } from '../site.config';
+import { pageUrl } from '../lib/url';
 import Media from './Media.astro';
 
 const a = site.about;
@@ -34,7 +35,7 @@ const a = site.about;
         <h3 style="margin-top:18px">Languages</h3>
         <p>{a.languages.join(' · ')}</p>
         <h3 style="margin-top:18px">Off the clock</h3>
-        <p>{a.interests.join(' · ')}</p>
+        <p><a href={pageUrl('music/')}>Guitarist & songwriter →</a> · {a.interests.join(' · ')}</p>
       </div>
     </div>
   </div>
