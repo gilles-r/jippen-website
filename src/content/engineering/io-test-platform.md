@@ -7,16 +7,6 @@ role: Hardware design
 skills: [PCB design, Electronics, Embedded, C++, MQTT, Test automation]
 cover: ../../assets/engineering/io-platform.jpg
 coverAlt: Stack of green I/O boards with red relays
-gallery:
-  - src: ../../assets/engineering/io-platform-layout.jpg
-    alt: PCB layout of an I/O board in KiCad
-    caption: Layout in KiCad.
-  - src: ../../assets/engineering/io-platform-relay.jpg
-    alt: Relay board with eight 230 VAC outputs
-    caption: 230 VAC relay board.
-  - src: ../../assets/engineering/io-platform-box.jpg
-    alt: I/O boards mounted in a simulation box next to an HVAC controller
-    caption: Installed in a simulation box.
 order: 1
 ---
 

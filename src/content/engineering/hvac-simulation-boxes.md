@@ -7,13 +7,6 @@ role: Team lead
 skills: [Electronics, Reverse engineering, Team lead, Jira, Test automation]
 cover: ../../assets/engineering/simbox.jpg
 coverAlt: Three grey simulation boxes and a tablet in front of a screen
-gallery:
-  - src: ../../assets/engineering/simbox-before.jpg
-    alt: Tangle of wires inside an old test setup
-    caption: Before. Every setup was different.
-  - src: ../../assets/engineering/simbox-before-desk.jpg
-    alt: Ad-hoc test setup on a desk
-    caption: Before. Ad-hoc rigs on desks.
 order: 2
 ---
 

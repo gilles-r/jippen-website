@@ -7,11 +7,6 @@ role: Hardware engineer
 skills: [Machine vision, Optics, Fusion 360, 3D printing, On-site installation]
 cover: ../../assets/engineering/poc-rig.jpg
 coverAlt: Aluminium frame with cameras and lighting above a conveyor belt
-gallery:
-  - src: ../../assets/engineering/poc-frame.jpg
-    alt: Tall aluminium frame with several cameras
-  - src: ../../assets/engineering/poc-conveyor.jpg
-    alt: Camera rig over a small conveyor
 order: 3
 ---
 
