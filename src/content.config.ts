@@ -54,6 +54,8 @@ const music = defineCollection({
         summary: z.string(),
         cover: image().optional(),
         coverAlt: z.string().optional(),
+        /** Crop of the square thumbnail (CSS object-position), e.g. "center 20%". */
+        coverPosition: z.string().optional(),
         /** Photo credit, shown under the image. */
         credit: z.string().optional(),
         /** Wide header image for the detail view. */

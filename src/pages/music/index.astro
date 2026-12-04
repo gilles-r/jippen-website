@@ -33,7 +33,7 @@ const socials = site.socials.filter((s) => s.section !== 'engineering');
         return (
           <li class="act frame">
             <a class="thumb" href={href} data-modal-link aria-label={`${m.data.title}: details`}>
-              <Media image={m.data.cover} alt={m.data.coverAlt} id={id} square color sizes="120px" />
+              <Media image={m.data.cover} alt={m.data.coverAlt} id={id} square color sizes="120px" position={m.data.coverPosition} />
             </a>
             <div>
               <div class="label"><b>{id}</b> // {m.data.kind}</div>

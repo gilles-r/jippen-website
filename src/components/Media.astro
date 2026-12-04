@@ -13,13 +13,15 @@ interface Props {
   color?: boolean;
   sizes?: string;
   loading?: 'lazy' | 'eager';
+  /** CSS object-position for the crop, e.g. "center 20%". */
+  position?: string;
 }
-const { image, alt = '', id = '', note, square = false, color = false, sizes = '(max-width: 600px) 100vw, 280px', loading = 'lazy' } = Astro.props;
+const { image, alt = '', id = '', note, square = false, color = false, sizes = '(max-width: 600px) 100vw, 280px', loading = 'lazy', position } = Astro.props;
 ---
 
 <div class:list={['media', { square, color }]}>
   {image ? (
-    <Image src={image} alt={alt} widths={[320, 560, 900]} sizes={sizes} loading={loading} />
+    <Image src={image} alt={alt} widths={[320, 560, 900]} sizes={sizes} loading={loading} style={position ? `object-position: ${position}` : undefined} />
   ) : (
     <div class="typo" aria-hidden="true">{id.split('-').pop()}{note && <small>{note}</small>}</div>
   )}
