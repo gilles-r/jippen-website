@@ -48,13 +48,11 @@ or the Bandcamp embed `src`). Players only load when a visitor clicks them.
 
 ## Custom domain
 
-1. Buy the domain (e.g. Cloudflare Registrar, Porkbun).
-2. Create `public/CNAME` containing just the domain, e.g. `example.com`, and push.
-3. In **Settings → Pages → Custom domain**, enter the same domain.
-4. At your DNS provider:
-   - apex (`example.com`): `A` records → `185.199.108.153`, `185.199.109.153`,
-     `185.199.110.153`, `185.199.111.153` (and optionally the `AAAA` records from GitHub's docs)
-   - `www`: `CNAME` → `<username>.github.io`
-5. Once the certificate is issued, tick **Enforce HTTPS**.
+The site runs on **jippen.be** (registered at OVHcloud, DNS zone at OVH).
 
-Base path and site URL are picked up automatically by the workflow, so no config change is needed.
+- DNS: apex `A` records → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
+  `185.199.111.153`; `www` `CNAME` → `gilles-r.github.io.`; plus the GitHub domain-verification `TXT` record.
+- GitHub: **Settings → Pages → Custom domain** = `jippen.be`, **Enforce HTTPS** on.
+- No `CNAME` file: with a GitHub Actions deploy, the domain is set in the Pages settings only.
+- Base path and site URL are picked up automatically by the workflow. After changing the
+  domain, rebuild once (push or re-run the workflow) so links use the new base path.
