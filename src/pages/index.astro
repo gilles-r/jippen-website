@@ -1,29 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { site } from '../site.config';
 import { pageUrl } from '../lib/url';
+
+const doors = [
+  { key: 'engineering', n: '01', title: site.engineering.title, text: site.engineering.door, cta: 'Enter' },
+  { key: 'music', n: '02', title: site.music.title, text: site.music.door, cta: 'Enter' },
+];
 ---
 
 <Base chrome={false}>
-  <div class="landing">
-    <header class="landing-top">
-      <h1>{site.name}</h1>
-      <p>{site.description}</p>
+  <div class="wrap landing">
+    <header class="ident">
+      <h1>{site.brand}</h1>
+      <div class="right">
+        <ThemeToggle />
+        <span class="label">{site.name}<br />{site.location}</span>
+      </div>
     </header>
-    <nav class="split" aria-label="Choose a section">
-      <a class="door door-eng" href={pageUrl('engineering')}>
-        <h2>{site.engineering.title}</h2>
-        <p>{site.engineering.tagline}</p>
-        <span class="go">View projects <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="door door-music" href={pageUrl('music')}>
-        <h2>{site.music.title}</h2>
-        <p>{site.music.tagline}</p>
-        <span class="go">Listen <span aria-hidden="true">→</span></span>
-      </a>
+    <nav class="doors" aria-label="Choose a section">
+      {doors.map((d) => (
+        <a class="door frame" href={pageUrl(d.key)} data-section={d.key}>
+          <span class="label">Section <b>{d.n}</b></span>
+          <span class="spacer"></span>
+          <span class="num" aria-hidden="true">{d.n}</span>
+          <h2>{d.title.toUpperCase()}</h2>
+          <p>{d.text}</p>
+          <span class="enter">{d.cta.toUpperCase()} <span>→</span></span>
+        </a>
+      ))}
     </nav>
-    <footer class="landing-foot">
-      <a href={`mailto:${site.email}`} style="color:var(--muted)">{site.email}</a>
+    <footer class="landing-foot label">
+      <span>Engineer &amp; guitarist</span>
+      <span>{site.socials.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="me noopener">{s.label}</a></>)}</span>
     </footer>
   </div>
 </Base>

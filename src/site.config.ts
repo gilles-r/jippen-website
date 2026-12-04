@@ -1,35 +1,49 @@
 // ─────────────────────────────────────────────────────────────
-//  Site-wide settings. Edit this file to change your name,
-//  taglines, contact info and social links.
+//  Site-wide settings: name, taglines, about text and links.
 // ─────────────────────────────────────────────────────────────
 
+type Social = { label: string; url: string; section: 'engineering' | 'music' | 'both' };
+
 export const site = {
-  name: 'Your Name', // TODO
-  description: 'Engineer and musician.', // TODO: used for search engines / link previews
+  brand: 'JIPPEN',
+  name: 'Gilles Reuse',
+  location: 'Antwerp, BE',
+  description: 'Gilles Reuse: electronics engineer and guitarist from Antwerp.',
 
   engineering: {
     title: 'Engineering',
-    tagline: 'Projects, skills and the teams I built them with.', // TODO
-    intro:
-      'Short intro about you as an engineer: what you do, what you care about, what you are looking for. Two or three sentences.', // TODO
-    // Put your CV at public/cv.pdf and set this to 'cv.pdf'. Leave null to hide the button.
-    cv: null as string | null,
+    door: 'Hardware, test automation and machine vision.',
+    tagline: 'Electronics engineer. I build the hardware that lets other people test, measure and see.',
   },
 
   music: {
     title: 'Music',
-    tagline: 'Releases, collaborations and live work.', // TODO
-    intro:
-      'Short intro about you as a musician: instruments, genres, bands, what you produce. Two or three sentences.', // TODO
+    door: 'Guitar, synthwave and heavy metal.',
+    heading: 'Jippen Rocks',
+    tagline: 'Guitarist and songwriter. All my projects and links in one place.',
   },
 
-  email: 'you@example.com', // TODO
+  about: {
+    quote: { text: 'I love it when a plan comes together.', by: 'Hannibal Smith' },
+    traits: ['Maker', 'Science nerd', 'Hands-on', 'Curious', 'Self-improver', 'Self-expresser'],
+    values: 'I value teamwork, information sharing and documentation.',
+    career: [
+      { period: '2026 – now', org: 'Lux Lumen', role: 'Software engineer' },
+      { period: '2025 – 2026', org: 'Solution NV', role: 'Development & optimisation' },
+      { period: '2021 – 2024', org: 'Robovision', role: 'Hardware engineer' },
+      { period: '2015 – 2021', org: 'Daikin Europe', role: 'Development engineer' },
+    ],
+    education: [
+      { period: '2013 – 2015', degree: 'Civil Engineer (MSc), Photonics', school: 'Ghent University', note: 'Great distinction' },
+      { period: '2009 – 2013', degree: 'Industrial Engineer, Electronics/IT', school: 'KaHo Sint-Lieven', note: 'Greatest distinction' },
+    ],
+    languages: ['Dutch', 'English', 'French'],
+    interests: ['Hobby electronics & 3D printing', 'Retro video games', 'Sci-fi novels', 'Fitness'],
+  },
 
-  // Remove any you don't use. Shown per section (engineering / music / both).
   socials: [
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/your-profile', section: 'engineering' },
-    { label: 'GitHub', url: 'https://github.com/your-username', section: 'engineering' },
-    { label: 'Spotify', url: 'https://open.spotify.com/artist/your-id', section: 'music' },
-    { label: 'Instagram', url: 'https://instagram.com/your-handle', section: 'music' },
-  ] as { label: string; url: string; section: 'engineering' | 'music' | 'both' }[],
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/gilles-reuse-4aa60361/', section: 'engineering' },
+    { label: 'Instagram', url: 'https://www.instagram.com/jippenrocks/', section: 'music' },
+    { label: 'TikTok', url: 'https://www.tiktok.com/@jippenrocks', section: 'music' },
+  ] as Social[],
 };

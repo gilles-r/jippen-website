@@ -1,6 +1,7 @@
 ---
 import { site } from '../site.config';
 import { pageUrl } from '../lib/url';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props { section: 'home' | 'engineering' | 'music' }
 const { section } = Astro.props;
@@ -11,12 +12,13 @@ const items = [
 ---
 
 <header class="site-header">
-  <div class="container">
-    <a class="brand" href={pageUrl()}>{site.name}</a>
+  <div class="wrap">
+    <a class="brand" href={pageUrl()}>{site.brand}</a>
     <nav aria-label="Main">
       {items.map((i) => (
-        <a href={i.href} aria-current={section === i.key ? 'page' : undefined} data-section={i.key}>{i.label}</a>
+        <a class="navlink" href={i.href} data-section={i.key} aria-current={section === i.key ? 'page' : undefined}>{i.label}</a>
       ))}
+      <ThemeToggle />
     </nav>
   </div>
 </header>

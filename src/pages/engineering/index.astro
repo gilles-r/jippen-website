@@ -2,9 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import SkillFilter from '../../components/SkillFilter.astro';
+import Divider from '../../components/Divider.astro';
+import About from '../../components/About.astro';
 import { site } from '../../site.config';
-import { getSorted, isPersonal } from '../../lib/collections';
-import { pageUrl, url } from '../../lib/url';
+import { getSorted, isPersonal, employerLabel, displayId } from '../../lib/collections';
+import { pageUrl } from '../../lib/url';
 
 const projects = await getSorted('engineering');
 
@@ -13,44 +15,50 @@ const counts = new Map<string, number>();
 projects.forEach((p) => p.data.skills.forEach((s) => counts.set(s, (counts.get(s) ?? 0) + 1)));
 const skills = [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b));
 
-const employerLabel = (e: string) => (isPersonal(e) ? 'Personal' : e);
 const employers = [...new Set(projects.map((p) => employerLabel(p.data.employer)))];
-const socials = site.socials.filter((s) => s.section !== 'music');
+const companies = employers.filter((e) => e !== 'Personal');
+const linkedin = site.socials.find((s) => s.label === 'LinkedIn');
 ---
 
 <Base title={site.engineering.title} description={site.engineering.tagline} section="engineering">
-  <div class="container">
+  <div class="wrap">
     <section class="hero">
-      <p class="eyebrow">{site.engineering.title}</p>
-      <h1>{site.name}</h1>
-      <p class="lead">{site.engineering.tagline}</p>
-      <p class="intro">{site.engineering.intro}</p>
-      <div class="actions">
-        {site.engineering.cv && <a class="btn" href={url(site.engineering.cv)} download>Download CV</a>}
-        <a class="btn btn-ghost" href={`mailto:${site.email}`}>Get in touch</a>
-        {socials.map((s) => <a href={s.url} target="_blank" rel="me noopener">{s.label}</a>)}
+      <div>
+        <div class="label">Section <b>01</b> // engineering</div>
+        <h1>{site.name}</h1>
+        <p>{site.engineering.tagline}</p>
+        {linkedin && <div class="actions"><a class="btn" href={linkedin.url} target="_blank" rel="me noopener">LinkedIn ↗</a></div>}
       </div>
+      <dl class="readout frame">
+        <div><dt>PROJECTS</dt><dd>{String(projects.length).padStart(2, '0')}</dd></div>
+        <div><dt>EMPLOYERS</dt><dd>{String(companies.length).padStart(2, '0')}</dd></div>
+        <div><dt>SINCE</dt><dd>2015</dd></div>
+        <div><dt>BASE</dt><dd>{site.location.toUpperCase()}</dd></div>
+      </dl>
     </section>
 
-    <h2 class="visually-hidden">Projects</h2>
-    <SkillFilter skills={skills} employers={employers} total={projects.length} />
+    <div data-project-count><Divider label="Projects" count={projects.length} /></div>
+    <SkillFilter skills={skills} employers={employers} />
 
     <ul class="grid">
-      {projects.map((p) => (
+      {projects.map((p, i) => (
         <li data-filter-item data-skills={p.data.skills.join('|')} data-employer={employerLabel(p.data.employer)}>
           <ProjectCard
             href={pageUrl(`engineering/${p.id}`)}
+            id={displayId('ENG', i)}
             title={p.data.title}
             summary={p.data.summary}
             image={p.data.cover}
             alt={p.data.coverAlt}
-            badge={employerLabel(p.data.employer)}
+            tag={employerLabel(p.data.employer)}
             personal={isPersonal(p.data.employer)}
             meta={p.data.period}
-            tags={p.data.skills.slice(0, 4)}
           />
         </li>
       ))}
     </ul>
+
+    <div style="margin-top:56px"><Divider label="About" /></div>
+    <About />
   </div>
 </Base>

@@ -17,27 +17,27 @@ npm run check      # type-check
 
 | What | Where |
 | --- | --- |
-| Name, taglines, intro texts, email, socials, CV | `src/site.config.ts` |
+| Name, taglines, About section, socials | `src/site.config.ts` |
 | Engineering projects | `src/content/engineering/*.md` |
-| Music projects | `src/content/music/*.md` |
-| Images | `src/assets/` (any subfolder), referenced relatively from the Markdown |
-| Link-preview images (WhatsApp/LinkedIn) | `public/og-default.png`, `og-engineering.png`, `og-music.png` (1200×630) |
-| Colors per section | `--eng` / `--music` variables at the top of `src/styles/global.css` |
+| Music projects (bands, solo, channels) | `src/content/music/*.md` |
+| Images | `src/assets/` (referenced relatively from the Markdown) |
+| Link-preview images | `public/og-default.png`, `og-engineering.png`, `og-music.png` (1200×630) |
+| Colors (dark + light) | tokens at the top of `src/styles/global.css` |
 
 **Add a project:** copy an existing `.md` file and rename it. The file name becomes the URL
-(`my-robot.md` → `/engineering/my-robot/`). Fill in the frontmatter at the top and write the
-description below it. Field reference: `src/content.config.ts`.
+(`my-robot.md` → `/engineering/my-robot/`). Field reference: `src/content.config.ts`.
 
-- `employer: personal` shows a "Personal" badge; anything else is shown as the company name.
-- `order: 1` controls position (lowest first).
+- `employer: personal` shows a "Personal" tag; anything else is shown as the company name.
+- `order: 1` controls position (lowest first). IDs like ENG-01 follow this order.
+- `cover` is optional; without it the card shows a typographic panel. `coverAlt` is required with a cover.
 - `draft: true` hides it from the live site (still visible in `npm run dev`).
-- If a required field is missing or wrong, `npm run build` stops and tells you which file.
+- Keep `summary` to one or two short sentences; the body below the `---` is the detail text.
 
-**Music embeds:** paste normal share links for Spotify, SoundCloud and YouTube. For Bandcamp,
-use the `src="…"` URL from Bandcamp's *Share / Embed* dialog. Players only load when a
-visitor clicks play.
+**Music:** each file is one act. `kind`, `genre`, `role`, `status: past`, `links`, optional
+`credit` (photo credit), `banner` (wide header) and `embeds` (Spotify/SoundCloud/YouTube share links,
+or the Bandcamp embed `src`). Players only load when a visitor clicks them.
 
-**CV:** put the file at `public/cv.pdf` and set `cv: 'cv.pdf'` in `src/site.config.ts`.
+**Theme:** follows the visitor's OS setting; the header button switches and remembers the choice.
 
 ## Deploying (GitHub Pages)
 

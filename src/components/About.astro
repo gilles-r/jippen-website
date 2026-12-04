@@ -1,0 +1,41 @@
+---
+import aboutPhoto from '../assets/about/on-site.jpg';
+import { site } from '../site.config';
+import Media from './Media.astro';
+
+const a = site.about;
+---
+
+<section class="about" aria-labelledby="about-title">
+  <figure class="frame">
+    <Media image={aboutPhoto} alt="Gilles in a hi-vis vest on the platform of a crane during an installation" sizes="300px" />
+    <figcaption>On site, installing a camera setup.</figcaption>
+  </figure>
+  <div class="panel frame">
+    <h2 id="about-title" class="visually-hidden">About</h2>
+    <blockquote>
+      “{a.quote.text}”
+      <footer class="label">— {a.quote.by}</footer>
+    </blockquote>
+    <ul class="chips" aria-label="Characteristics">{a.traits.map((t) => <li class="chip">{t}</li>)}</ul>
+    <p class="dim">{a.values}</p>
+    <div class="about-cols">
+      <div>
+        <h3>Career</h3>
+        <ol class="timeline">
+          {a.career.map((c) => <li><span class="when">{c.period}</span><span><strong>{c.org}</strong><br />{c.role}</span></li>)}
+        </ol>
+      </div>
+      <div>
+        <h3>Education</h3>
+        <ol class="timeline">
+          {a.education.map((e) => <li><span class="when">{e.period}</span><span><strong>{e.school}</strong><br />{e.degree}<br /><span class="dim">{e.note}</span></span></li>)}
+        </ol>
+        <h3 style="margin-top:18px">Languages</h3>
+        <p>{a.languages.join(' · ')}</p>
+        <h3 style="margin-top:18px">Off the clock</h3>
+        <p>{a.interests.join(' · ')}</p>
+      </div>
+    </div>
+  </div>
+</section>

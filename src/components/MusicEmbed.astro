@@ -20,12 +20,12 @@ const label = title ?? `Listen on ${platformLabel[platform]}`;
       data-embed-video={isVideo ? '1' : undefined}
     >
       <span class="play" aria-hidden="true">▶</span>
-      <span class="label">
+      <span class="text">
         <strong>{label}</strong>
-        <small>Loads the {platformLabel[platform]} player (content from a third party)</small>
+        <small>Loads the {platformLabel[platform]} player (third-party content)</small>
       </span>
     </button>
   ) : (
-    <a href={url} target="_blank" rel="noopener">{label} ↗</a>
+    <a class="btn" href={url} target="_blank" rel="noopener">{label} ↗</a>
   )
 }

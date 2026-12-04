@@ -1,55 +1,47 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { isPersonal } from '../lib/collections';
+import { employerLabel } from '../lib/collections';
 import { pageUrl } from '../lib/url';
+import Media from './Media.astro';
 
-interface Props { entry: CollectionEntry<'engineering'> }
-const { data } = Astro.props.entry;
-const personal = isPersonal(data.employer);
+interface Props { entry: CollectionEntry<'engineering'>; id: string }
+const { entry, id } = Astro.props;
+const d = entry.data;
 ---
 
-<article class="detail" data-detail>
+<article class="detail" data-detail data-label={`${id} // ${employerLabel(d.employer)}`}>
   <a class="back" href={pageUrl('engineering')}>← All projects</a>
-  <header class="detail-head">
-    <div class="detail-meta">
-      <span class:list={['badge', { 'badge-personal': personal }]}>{personal ? 'Personal project' : data.employer}</span>
-      <span>{data.period}</span>
-      {data.role && <span>{data.role}</span>}
+  <div class="detail-grid">
+    <div>
+      {d.cover ? (
+        <figure class="detail-cover">
+          <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[600, 900, 1400]} sizes="(max-width: 820px) 100vw, 540px" />
+        </figure>
+      ) : (
+        <div class="detail-cover"><Media id={id} note="no photo" /></div>
+      )}
     </div>
-    <h1>{data.title}</h1>
-    <p class="muted" style="margin:0;max-width:60ch">{data.summary}</p>
-  </header>
-
-  <figure class="detail-cover">
-    <Image src={data.cover} alt={data.coverAlt} widths={[700, 1100, 1600]} sizes="(max-width: 1000px) 100vw, 980px" />
-  </figure>
-
-  <div class="detail-layout">
-    <div class="prose"><slot /></div>
-    <aside class="detail-aside">
-      {data.skills.length > 0 && (
-        <section>
-          <h2>Skills</h2>
-          <ul class="chips">{data.skills.map((s) => <li class="chip">{s}</li>)}</ul>
-        </section>
+    <div>
+      <div class="label"><b>{id}</b></div>
+      <h1>{d.title}</h1>
+      <dl class="spec">
+        <div><dt>Employer</dt><dd>{employerLabel(d.employer)}</dd></div>
+        {d.period && <div><dt>Period</dt><dd>{d.period}</dd></div>}
+        {d.role && <div><dt>Role</dt><dd>{d.role}</dd></div>}
+      </dl>
+      <div class="prose"><slot /></div>
+      {d.skills.length > 0 && <ul class="chips" aria-label="Skills">{d.skills.map((s) => <li class="chip">{s}</li>)}</ul>}
+      {d.links.length > 0 && (
+        <div class="links">{d.links.map((l) => <a class="btn" href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}</div>
       )}
-      {data.links.length > 0 && (
-        <section>
-          <h2>Links</h2>
-          <ul class="links">
-            {data.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a></li>)}
-          </ul>
-        </section>
-      )}
-    </aside>
+    </div>
   </div>
-
-  {data.gallery.length > 0 && (
+  {d.gallery.length > 0 && (
     <div class="gallery">
-      {data.gallery.map((g) => (
+      {d.gallery.map((g) => (
         <figure>
-          <Image src={g.src} alt={g.alt} widths={[500, 900, 1400]} sizes="(max-width: 700px) 100vw, 480px" />
+          <Image src={g.src} alt={g.alt} widths={[400, 700, 1000]} sizes="(max-width: 600px) 100vw, 320px" />
           {g.caption && <figcaption>{g.caption}</figcaption>}
         </figure>
       ))}

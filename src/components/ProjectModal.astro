@@ -4,9 +4,10 @@
 // Without JavaScript the links just navigate to the full page.
 ---
 
-<dialog class="modal" id="project-modal" aria-label="Project details">
+<dialog class="modal" id="project-modal" aria-labelledby="modal-label">
   <div class="modal-bar">
-    <button type="button" class="modal-close" aria-label="Close">×</button>
+    <span class="label" id="modal-label"></span>
+    <button type="button" class="modal-close">Close [Esc]</button>
   </div>
   <div class="modal-content"></div>
 </dialog>
@@ -14,29 +15,36 @@
 <script>
   const dialog = document.getElementById('project-modal') as HTMLDialogElement;
   const content = dialog.querySelector('.modal-content') as HTMLElement;
+  const label = dialog.querySelector('#modal-label') as HTMLElement;
   const closeBtn = dialog.querySelector('.modal-close') as HTMLButtonElement;
-  const cache = new Map<string, { html: string; title: string; section: string }>();
+  type Entry = { html: string; title: string; section: string; label: string };
+  const cache = new Map<string, Entry>();
   const baseTitle = document.title;
-  const baseSection = document.body.dataset.section ?? '';
   let pushed = false;
   let lastFocus: HTMLElement | null = null;
 
-  async function load(href: string) {
+  async function load(href: string): Promise<Entry> {
     const hit = cache.get(href);
     if (hit) return hit;
     const res = await fetch(href);
     if (!res.ok) throw new Error(String(res.status));
     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-    const detail = doc.querySelector('[data-detail]');
+    const detail = doc.querySelector<HTMLElement>('[data-detail]');
     if (!detail) throw new Error('no detail');
-    const entry = { html: detail.outerHTML, title: doc.title, section: doc.body.dataset.section ?? '' };
+    const entry = {
+      html: detail.outerHTML,
+      title: doc.title,
+      section: doc.body.dataset.section ?? '',
+      label: detail.dataset.label ?? '',
+    };
     cache.set(href, entry);
     return entry;
   }
 
   async function open(href: string, push: boolean) {
     lastFocus = document.activeElement as HTMLElement;
-    content.innerHTML = '<p class="modal-loading">Loading…</p>';
+    content.innerHTML = '<p class="modal-loading label">Loading…</p>';
+    label.textContent = '';
     if (!dialog.open) dialog.showModal();
     document.body.classList.add('modal-open');
     if (push) {
@@ -46,6 +54,7 @@
     try {
       const entry = await load(href);
       content.innerHTML = entry.html;
+      label.textContent = entry.label;
       dialog.dataset.section = entry.section;
       document.title = entry.title;
       dialog.scrollTop = 0;
@@ -58,8 +67,7 @@
   function teardown() {
     document.body.classList.remove('modal-open');
     document.title = baseTitle;
-    document.body.dataset.section = baseSection;
-    content.innerHTML = ''; // stops any playing embeds
+    content.innerHTML = ''; // also stops any playing embeds
     lastFocus?.focus();
   }
 

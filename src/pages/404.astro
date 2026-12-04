@@ -4,13 +4,16 @@ import { pageUrl } from '../lib/url';
 ---
 
 <Base title="Not found">
-  <div class="container hero">
-    <h1>Page not found</h1>
-    <p class="lead">That page doesn't exist (anymore).</p>
-    <div class="actions">
-      <a class="btn" href={pageUrl()}>Home</a>
-      <a class="btn btn-ghost" href={pageUrl('engineering')}>Engineering</a>
-      <a class="btn btn-ghost" href={pageUrl('music')}>Music</a>
+  <div class="wrap hero">
+    <div>
+      <div class="label">Error <b>404</b></div>
+      <h1>Signal lost</h1>
+      <p>That page doesn't exist (anymore).</p>
+      <div class="actions">
+        <a class="btn" href={pageUrl()}>Home</a>
+        <a class="btn" href={pageUrl('engineering')}>Engineering</a>
+        <a class="btn" href={pageUrl('music')}>Music</a>
+      </div>
     </div>
   </div>
 </Base>

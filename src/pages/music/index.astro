@@ -1,43 +1,47 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
+import Divider from '../../components/Divider.astro';
+import Media from '../../components/Media.astro';
 import { site } from '../../site.config';
-import { getSorted } from '../../lib/collections';
+import { getSorted, displayId } from '../../lib/collections';
 import { pageUrl } from '../../lib/url';
 
-const items = await getSorted('music');
+const acts = await getSorted('music');
 const socials = site.socials.filter((s) => s.section !== 'engineering');
 ---
 
 <Base title={site.music.title} description={site.music.tagline} section="music">
-  <div class="container">
+  <div class="wrap">
     <section class="hero">
-      <p class="eyebrow">{site.music.title}</p>
-      <h1>{site.name}</h1>
-      <p class="lead">{site.music.tagline}</p>
-      <p class="intro">{site.music.intro}</p>
-      <div class="actions">
-        <a class="btn btn-ghost" href={`mailto:${site.email}`}>Get in touch</a>
-        {socials.map((s) => <a href={s.url} target="_blank" rel="me noopener">{s.label}</a>)}
+      <div>
+        <div class="label">Section <b>02</b> // music</div>
+        <h1>{site.music.heading}</h1>
+        <p>{site.music.tagline}</p>
+        <div class="actions">{socials.map((s) => <a class="btn" href={s.url} target="_blank" rel="me noopener">{s.label} ↗</a>)}</div>
       </div>
     </section>
 
-    <h2 class="visually-hidden">Projects</h2>
-    <ul class="grid">
-      {items.map((m) => (
-        <li>
-          <ProjectCard
-            href={pageUrl(`music/${m.id}`)}
-            title={m.data.title}
-            summary={m.data.summary}
-            image={m.data.cover}
-            alt={m.data.coverAlt}
-            badge={m.data.type}
-            meta={[m.data.artist, m.data.date].filter(Boolean).join(' · ')}
-            square
-          />
-        </li>
-      ))}
+    <Divider label="Projects" count={acts.length} />
+    <ul class="acts">
+      {acts.map((m, i) => {
+        const id = displayId('MUS', i);
+        const href = pageUrl(`music/${m.id}`);
+        return (
+          <li class="act frame">
+            <a class="thumb" href={href} data-modal-link aria-label={`${m.data.title}: details`}>
+              <Media image={m.data.cover} alt={m.data.coverAlt} id={id} square color sizes="120px" />
+            </a>
+            <div>
+              <div class="label"><b>{id}</b> // {m.data.kind}{m.data.status === 'past' && ' · past'}</div>
+              <h2><a href={href} data-modal-link>{m.data.title}</a></h2>
+              <div class="meta">{m.data.genre}{m.data.role && ` · ${m.data.role}`}</div>
+            </div>
+            {m.data.links.length > 0 && (
+              <div class="links">{m.data.links.map((l) => <a class="btn" href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   </div>
 </Base>

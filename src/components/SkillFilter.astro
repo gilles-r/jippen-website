@@ -1,18 +1,18 @@
 ---
 // Filter chips for the engineering grid. Skills: match any selected. Employer: single choice.
-interface Props { skills: string[]; employers: string[]; total: number }
-const { skills, employers, total } = Astro.props;
+interface Props { skills: string[]; employers: string[] }
+const { skills, employers } = Astro.props;
 ---
 
-<div class="filter" id="filter" data-total={total}>
+<div class="filter" id="filter">
   <div class="filter-row" role="group" aria-label="Filter by skill">
-    <span class="filter-label">Skills</span>
-    {skills.map((s) => <button type="button" class="chip" data-skill={s} aria-pressed="false">{s}</button>)}
+    <span class="label">Skills</span>
+    <span class="chips">{skills.map((s) => <button type="button" class="chip" data-skill={s} aria-pressed="false">{s}</button>)}</span>
   </div>
   {employers.length > 1 && (
     <div class="filter-row" role="group" aria-label="Filter by employer">
-      <span class="filter-label">Where</span>
-      {employers.map((e) => <button type="button" class="chip" data-employer={e} aria-pressed="false">{e}</button>)}
+      <span class="label">Where</span>
+      <span class="chips">{employers.map((e) => <button type="button" class="chip" data-employer={e} aria-pressed="false">{e}</button>)}</span>
     </div>
   )}
   <p class="filter-status" aria-live="polite"></p>
@@ -23,6 +23,7 @@ const { skills, employers, total } = Astro.props;
   if (root) {
     const items = [...document.querySelectorAll<HTMLElement>('[data-filter-item]')];
     const status = root.querySelector('.filter-status') as HTMLElement;
+    const count = document.querySelector<HTMLElement>('[data-project-count] .count');
     const skills = new Set<string>();
     let employer: string | null = null;
 
@@ -39,9 +40,10 @@ const { skills, employers, total } = Astro.props;
         b.setAttribute('aria-pressed', String(skills.has(b.dataset.skill!))));
       root.querySelectorAll<HTMLButtonElement>('[data-employer]').forEach((b) =>
         b.setAttribute('aria-pressed', String(b.dataset.employer === employer)));
+      if (count) count.textContent = String(shown).padStart(2, '0');
       const active = skills.size > 0 || employer;
       status.innerHTML = active
-        ? `Showing ${shown} of ${items.length} projects · <button type="button" data-clear>Clear filters</button>`
+        ? `Showing ${shown} of ${items.length} · <button type="button" data-clear>Clear filters</button>`
         : '';
     };
 

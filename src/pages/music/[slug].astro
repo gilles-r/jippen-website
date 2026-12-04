@@ -2,19 +2,19 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import MusicDetail from '../../components/MusicDetail.astro';
-import { getSorted } from '../../lib/collections';
+import { getSorted, displayId } from '../../lib/collections';
 
 export async function getStaticPaths() {
-  const items = await getSorted('music');
-  return items.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  const acts = await getSorted('music');
+  return acts.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, id: displayId('MUS', i) } }));
 }
 
-const { entry } = Astro.props;
+const { entry, id } = Astro.props;
 const { Content } = await render(entry);
 ---
 
 <Base title={entry.data.title} description={entry.data.summary} section="music" ogImage={entry.data.cover}>
-  <div class="container">
-    <MusicDetail entry={entry}><Content /></MusicDetail>
+  <div class="wrap">
+    <MusicDetail entry={entry} id={id}><Content /></MusicDetail>
   </div>
 </Base>
