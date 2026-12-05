@@ -15,7 +15,7 @@ gallery:
     alt: Open enclosure with green I/O boards, a Raspberry Pi, terminal blocks and neatly tied wiring
     caption: "Inside an automated simbox: I/O boards and a Raspberry Pi."
   - src: ../../assets/engineering/simbox-automated-front.jpg
-    alt: Grey enclosure labelled "User interface HCI MQTT" with power switch and Ethernet ports
+    alt: Grey enclosure with a blue label, power switch and Ethernet ports
     caption: "Network-controlled: Ethernet instead of knobs."
   - src: ../../assets/engineering/simbox.jpg
     alt: Three grey simulation boxes and a tablet in front of a screen
