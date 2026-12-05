@@ -7,6 +7,7 @@ import { pageUrl } from '../lib/url';
 const doors = [
   { key: 'engineering', n: '01', title: site.engineering.title, text: site.engineering.door, cta: 'Enter' },
   { key: 'music', n: '02', title: site.music.title, text: site.music.door, cta: 'Enter' },
+  { key: 'lab', n: '03', title: site.lab.title, text: site.lab.door, cta: 'Enter' },
 ];
 ---
 
@@ -22,11 +23,10 @@ const doors = [
     <nav class="doors" aria-label="Choose a section">
       {doors.map((d) => (
         <a class="door frame" href={pageUrl(d.key)} data-section={d.key}>
-          <span class="label">Section <b>{d.n}</b></span>
-          <span class="spacer"></span>
           <span class="num" aria-hidden="true">{d.n}</span>
           <h2>{d.title.toUpperCase()}</h2>
           <p>{d.text}</p>
+          <span class="spacer"></span>
           <span class="enter">{d.cta.toUpperCase()} <span>→</span></span>
         </a>
       ))}

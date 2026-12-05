@@ -20,6 +20,7 @@ npm run check      # type-check
 | Name, taglines, About section, socials | `src/site.config.ts` |
 | Engineering projects | `src/content/engineering/*.md` |
 | Music projects (bands, solo, channels) | `src/content/music/*.md` |
+| Lab apps (link to the live app + source; screenshot in `src/assets/lab/`) | `src/content/lab/*.md` |
 | Images | `src/assets/` (referenced relatively from the Markdown) |
 | Link-preview images | `public/og-default.png`, `og-engineering.png`, `og-music.png` (1200×630) |
 | Colors (dark + light) | tokens at the top of `src/styles/global.css` |

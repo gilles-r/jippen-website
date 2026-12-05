@@ -23,6 +23,12 @@ export const site = {
     tagline: 'Guitarist and songwriter.',
   },
 
+  lab: {
+    title: 'Lab',
+    door: 'Small apps I built: practice tools and sound toys.',
+    tagline: 'Small apps and tools, free to use in your browser.',
+  },
+
   about: {
     quote: { text: 'I love it when a plan comes together.', by: 'Hannibal Smith' },
     traits: ['Maker', 'Science nerd', 'Hands-on', 'Curious', 'Self-improver', 'Self-expresser'],

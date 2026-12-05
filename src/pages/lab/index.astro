@@ -1,0 +1,52 @@
+---
+// Lab: small apps that live in their own repos. Each card links out to the live app (no detail pages).
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Divider from '../../components/Divider.astro';
+import Media from '../../components/Media.astro';
+import { site } from '../../site.config';
+import { getSorted, displayId } from '../../lib/collections';
+
+const apps = await Promise.all(
+  (await getSorted('lab')).map(async (a) => ({ ...a, Body: (await render(a)).Content })),
+);
+---
+
+<Base title={site.lab.title} description={site.lab.tagline} section="lab">
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <div class="label">Section <b>03</b> // lab</div>
+        <h1>{site.lab.title}</h1>
+        <p>
+          Small apps I built for myself and use every day. Free to use in your browser, no account and no
+          tracking. Anything you save stays on your own device.
+        </p>
+      </div>
+    </section>
+
+    <Divider label="Apps" count={apps.length} />
+    <ul class="acts lab-apps">
+      {apps.map((a, i) => {
+        const id = displayId('LAB', i);
+        return (
+          <li class="act frame">
+            <a class="thumb" href={a.data.url} target="_blank" rel="noopener" aria-label={`Open ${a.data.title}`}>
+              <Media image={a.data.cover} alt={a.data.coverAlt} id={id} square color sizes="120px" />
+            </a>
+            <div>
+              <div class="label"><b>{id}</b> // {a.data.kind}</div>
+              <h2><a href={a.data.url} target="_blank" rel="noopener">{a.data.title}</a></h2>
+              <div class="explainer"><a.Body /></div>
+              {a.data.tech.length > 0 && <div class="meta">{a.data.tech.join(' · ')}</div>}
+            </div>
+            <div class="links">
+              <a class="btn" href={a.data.url} target="_blank" rel="noopener">Open app ↗</a>
+              {a.data.source && <a class="btn" href={a.data.source} target="_blank" rel="noopener">Source ↗</a>}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</Base>

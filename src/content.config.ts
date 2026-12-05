@@ -81,4 +81,25 @@ const music = defineCollection({
       .refine((d) => !d.cover || d.coverAlt, { message: 'coverAlt is required when cover is set', path: ['coverAlt'] }),
 });
 
-export const collections = { engineering, music };
+/** Lab: small apps hosted in their own repos; the card links out to the live app. */
+const lab = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/lab' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      /** e.g. "App", "Tool", "Game" */
+      kind: z.string(),
+      summary: z.string(),
+      /** The live app. */
+      url: z.url(),
+      /** Public source repository (optional). */
+      source: z.url().optional(),
+      tech: z.array(z.string()).default([]),
+      cover: image(),
+      coverAlt: z.string(),
+      order: z.number().optional(),
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { engineering, music, lab };

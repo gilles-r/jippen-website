@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 const isFeatured = (data: object) => 'featured' in data && data.featured === true;
 
 /** Non-draft entries: featured first, then by `order` (ascending), then by id. */
-export async function getSorted<C extends 'engineering' | 'music'>(name: C) {
+export async function getSorted<C extends 'engineering' | 'music' | 'lab'>(name: C) {
   const entries = await getCollection(name, ({ data }) => import.meta.env.DEV || !data.draft);
   return entries.sort((a, b) => {
     const fa = isFeatured(a.data);

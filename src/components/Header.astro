@@ -3,11 +3,12 @@ import { site } from '../site.config';
 import { pageUrl } from '../lib/url';
 import ThemeToggle from './ThemeToggle.astro';
 
-interface Props { section: 'home' | 'engineering' | 'music' }
+interface Props { section: 'home' | 'engineering' | 'music' | 'lab' }
 const { section } = Astro.props;
 const items = [
   { key: 'engineering', label: site.engineering.title, href: pageUrl('engineering') },
   { key: 'music', label: site.music.title, href: pageUrl('music') },
+  { key: 'lab', label: site.lab.title, href: pageUrl('lab') },
 ] as const;
 ---
 

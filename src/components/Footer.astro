@@ -1,9 +1,9 @@
 ---
 import { site } from '../site.config';
 
-interface Props { section: 'home' | 'engineering' | 'music' }
+interface Props { section: 'home' | 'engineering' | 'music' | 'lab' }
 const { section } = Astro.props;
-const socials = site.socials.filter((s) => section === 'home' || s.section === 'both' || s.section === section);
+const socials = site.socials.filter((s) => section === 'home' || section === 'lab' || s.section === 'both' || s.section === section);
 ---
 
 <footer class="site-footer">
