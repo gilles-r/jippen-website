@@ -10,6 +10,9 @@ embeds:
   - platform: spotify
     url: https://open.spotify.com/artist/3lrOsunQeDUGy0jx1FcEhg
     title: Space Cube 40 on Spotify
+  - platform: youtube
+    url: https://www.youtube.com/watch?v=6mcJ8WWSXb8
+    title: "Stallone Returns (Judge Dredd tribute)"
 links:
   - label: Spotify
     url: https://open.spotify.com/artist/3lrOsunQeDUGy0jx1FcEhg
@@ -17,5 +20,7 @@ links:
     url: https://www.youtube.com/@spacecubeforty
   - label: Instagram
     url: https://www.instagram.com/spacecube40/
+  - label: Stallone Returns
+    url: https://www.youtube.com/watch?v=6mcJ8WWSXb8
 order: 1
 ---
