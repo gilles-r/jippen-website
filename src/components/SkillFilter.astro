@@ -1,16 +1,19 @@
 ---
-// Filter chips for the engineering grid. Skills: match any selected. Employer: single choice.
-interface Props { skills: string[]; employers: string[] }
-const { skills, employers } = Astro.props;
+// Filter chips for the engineering grid, plus the "Show all" toggle.
+// Areas: match any selected. Employer: single choice.
+// State is mirrored in the URL (?area=Embedded&where=Robovision), so a filtered view can be shared.
+// Anything with [data-set-area="…"] (the Toolbox headings in About) applies that one area and scrolls up.
+interface Props { areas: { name: string; count: number }[]; employers: string[] }
+const { areas, employers } = Astro.props;
 ---
 
 <div class="filter" id="filter">
   <details class="filter-fold" data-filter-fold>
   <summary class="btn">Filter projects <span data-filter-active></span></summary>
   <div class="filter-rows">
-  <div class="filter-row" role="group" aria-label="Filter by skill">
-    <span class="label">Skills</span>
-    <span class="chips">{skills.map((s) => <button type="button" class="chip" data-skill={s} aria-pressed="false">{s}</button>)}</span>
+  <div class="filter-row" role="group" aria-label="Filter by area">
+    <span class="label">Areas</span>
+    <span class="chips">{areas.map((a) => <button type="button" class="chip" data-area={a.name} aria-pressed="false">{a.name} <span class="n">{a.count}</span></button>)}</span>
   </div>
   {employers.length > 1 && (
     <div class="filter-row" role="group" aria-label="Filter by employer">
@@ -26,53 +29,99 @@ const { skills, employers } = Astro.props;
 <script>
   const root = document.getElementById('filter');
   if (root) {
-    const items = [...document.querySelectorAll<HTMLElement>('[data-filter-item]')];
+    const grid = document.getElementById('project-grid')!;
+    const items = [...grid.querySelectorAll<HTMLElement>('[data-filter-item]')];
     const status = root.querySelector('.filter-status') as HTMLElement;
     const count = document.querySelector<HTMLElement>('[data-project-count] .count');
     const fold = root.querySelector<HTMLDetailsElement>('[data-filter-fold]')!;
     const activeCount = root.querySelector<HTMLElement>('[data-filter-active]')!;
+    const showAll = document.querySelector<HTMLElement>('[data-show-all]');
+    const showAllBtn = showAll?.querySelector('button');
+
     // Desktop: always open (the summary is hidden). Phones: folded until tapped.
     const wide = matchMedia('(min-width: 760px)');
     const syncFold = () => { if (wide.matches) fold.open = true; };
     syncFold();
     wide.addEventListener('change', syncFold);
-    const skills = new Set<string>();
-    let employer: string | null = null;
+
+    const valid = new Set([...root.querySelectorAll<HTMLElement>('[data-area]')].map((b) => b.dataset.area!));
+    const validEmp = new Set([...root.querySelectorAll<HTMLElement>('[data-employer]')].map((b) => b.dataset.employer!));
+    const params = new URLSearchParams(location.search);
+    const areas = new Set(params.getAll('area').filter((a) => valid.has(a)));
+    let employer: string | null = validEmp.has(params.get('where') ?? '') ? params.get('where') : null;
+    let expanded = false;
+
+    const syncUrl = () => {
+      const p = new URLSearchParams();
+      areas.forEach((a) => p.append('area', a));
+      if (employer) p.set('where', employer);
+      const q = p.toString();
+      history.replaceState(history.state, '', location.pathname + (q ? `?${q}` : '') + location.hash);
+    };
 
     const apply = () => {
+      const active = areas.size > 0 || employer !== null;
+      // With a filter active, search everything; without, only the featured ones unless expanded.
+      const collapsed = !active && !expanded;
       let shown = 0;
       for (const li of items) {
-        const itemSkills = (li.dataset.skills ?? '').split('|');
-        const okSkill = skills.size === 0 || itemSkills.some((s) => skills.has(s));
+        const itemAreas = (li.dataset.areas ?? '').split('|');
+        const okArea = areas.size === 0 || itemAreas.some((a) => areas.has(a));
         const okEmp = !employer || li.dataset.employer === employer;
-        li.hidden = !(okSkill && okEmp);
+        const restHidden = collapsed && li.hasAttribute('data-rest');
+        li.hidden = !(okArea && okEmp) || restHidden;
         if (!li.hidden) shown++;
       }
-      root.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((b) =>
-        b.setAttribute('aria-pressed', String(skills.has(b.dataset.skill!))));
+      root.querySelectorAll<HTMLButtonElement>('[data-area]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(areas.has(b.dataset.area!))));
       root.querySelectorAll<HTMLButtonElement>('[data-employer]').forEach((b) =>
         b.setAttribute('aria-pressed', String(b.dataset.employer === employer)));
       if (count) count.textContent = String(shown).padStart(2, '0');
-      const n = skills.size + (employer ? 1 : 0);
+      const n = areas.size + (employer ? 1 : 0);
       activeCount.textContent = n ? `(${n})` : '';
-      const active = n > 0;
       status.innerHTML = active
         ? `Showing ${shown} of ${items.length} · <button type="button" data-clear>Clear filters</button>`
         : '';
+      if (showAll && showAllBtn) {
+        showAll.hidden = active; // filtering already searches everything
+        showAllBtn.setAttribute('aria-expanded', String(expanded));
+        showAllBtn.textContent = expanded ? 'Show featured only ↑' : `Show all ${items.length} projects ↓`;
+      }
+      syncUrl();
     };
 
     root.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('button');
       if (!b) return;
-      if (b.dataset.skill) {
-        skills.has(b.dataset.skill) ? skills.delete(b.dataset.skill) : skills.add(b.dataset.skill);
+      if (b.dataset.area) {
+        areas.has(b.dataset.area) ? areas.delete(b.dataset.area) : areas.add(b.dataset.area);
       } else if (b.dataset.employer) {
         employer = employer === b.dataset.employer ? null : b.dataset.employer;
       } else if ('clear' in b.dataset) {
-        skills.clear();
+        areas.clear();
         employer = null;
-      }
+      } else return;
       apply();
     });
+
+    showAllBtn?.addEventListener('click', () => {
+      expanded = !expanded;
+      apply();
+      if (!expanded) root.scrollIntoView({ block: 'start' });
+    });
+
+    // Toolbox headings (About section): show that one area's projects.
+    document.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-set-area]');
+      if (!b || !valid.has(b.dataset.setArea!)) return;
+      areas.clear();
+      areas.add(b.dataset.setArea!);
+      employer = null;
+      apply();
+      if (!wide.matches) fold.open = true;
+      root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+
+    apply();
   }
 </script>

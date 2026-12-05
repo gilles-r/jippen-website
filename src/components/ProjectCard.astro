@@ -18,7 +18,7 @@ const { href, id, title, summary, image, alt, tag, personal = false, meta } = As
 
 <a class="card frame" href={href} data-modal-link>
   <div class="bar"><span class="id">{id}</span><span class="label">{meta || '—'}</span></div>
-  <Media image={image} alt={alt} id={id} note={image ? undefined : 'no photo'} />
+  <Media image={image} alt={alt} id={id} />
   <div class="body">
     <span class:list={['tag', personal ? 'personal' : 'work']}>{tag}</span>
     <h3>{title}</h3>

@@ -98,4 +98,50 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     iframe.allowFullscreen = true;
     btn.replaceWith(iframe);
   });
+
+  // Photo slideshows (Gallery.astro). Delegated, so it also works for popup content injected later.
+  const step = (show: HTMLElement, dir: number) => {
+    const slides = [...show.querySelectorAll<HTMLElement>('[data-slide]')];
+    const caps = [...show.querySelectorAll<HTMLElement>('[data-ss-caption]')];
+    const cur = slides.findIndex((s) => !s.hidden);
+    const next = (cur + dir + slides.length) % slides.length;
+    slides.forEach((s, i) => (s.hidden = i !== next));
+    caps.forEach((c, i) => (c.hidden = i !== next));
+    const idx = show.querySelector('[data-ss-index]');
+    if (idx) idx.textContent = String(next + 1);
+  };
+  const stop = (show: HTMLElement) => (show.dataset.stopped = '');
+
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-ss]');
+    const show = btn?.closest<HTMLElement>('[data-slideshow]');
+    if (!btn || !show) return;
+    stop(show);
+    step(show, Number(btn.dataset.ss));
+  });
+
+  // Swipe on the photo moves within the slideshow (the popup ignores swipes that start here).
+  let touch: { x: number; y: number; show: HTMLElement } | null = null;
+  document.addEventListener('touchstart', (e) => {
+    const show = (e.target as Element).closest<HTMLElement>('[data-slideshow]');
+    touch = show ? { x: e.touches[0].clientX, y: e.touches[0].clientY, show } : null;
+    if (show) stop(show);
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.x;
+    const dy = e.changedTouches[0].clientY - touch.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 2 * Math.abs(dy)) step(touch.show, dx < 0 ? 1 : -1);
+    touch = null;
+  }, { passive: true });
+
+  // Auto-advance every 5 s: not with reduced motion, not while hovered, never again after the visitor navigates.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  setInterval(() => {
+    if (calm.matches || document.hidden) return;
+    document.querySelectorAll<HTMLElement>('[data-slideshow]').forEach((show) => {
+      if ('stopped' in show.dataset || show.matches(':hover') || !show.offsetParent) return;
+      step(show, 1);
+    });
+  }, 5000);
 </script>

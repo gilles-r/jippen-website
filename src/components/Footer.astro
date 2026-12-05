@@ -8,7 +8,7 @@ const socials = site.socials.filter((s) => section === 'home' || s.section === '
 
 <footer class="site-footer">
   <div class="wrap label">
-    <span>© {new Date().getFullYear()} {site.name} · {site.location}</span>
+    <span>© {new Date().getFullYear()} {site.name} · {site.location} · Built with Astro &amp; Claude Code</span>
     <ul>
       {socials.map((s) => <li><a href={s.url} rel="me noopener" target="_blank">{s.label} ↗</a></li>)}
     </ul>

@@ -1,9 +1,13 @@
 import { getCollection } from 'astro:content';
 
-/** Non-draft entries, sorted by `order` (ascending), then by id. */
+const isFeatured = (data: object) => 'featured' in data && data.featured === true;
+
+/** Non-draft entries: featured first, then by `order` (ascending), then by id. */
 export async function getSorted<C extends 'engineering' | 'music'>(name: C) {
   const entries = await getCollection(name, ({ data }) => import.meta.env.DEV || !data.draft);
   return entries.sort((a, b) => {
+    const fa = isFeatured(a.data);
+    if (fa !== isFeatured(b.data)) return fa ? -1 : 1;
     const oa = a.data.order ?? Infinity;
     const ob = b.data.order ?? Infinity;
     return oa === ob ? a.id.localeCompare(b.id) : oa - ob;

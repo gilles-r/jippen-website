@@ -7,16 +7,17 @@ import About from '../../components/About.astro';
 import { site } from '../../site.config';
 import { getSorted, isPersonal, employerLabel, displayId } from '../../lib/collections';
 import { pageUrl } from '../../lib/url';
+import { AREAS } from '../../lib/areas';
 
 const projects = await getSorted('engineering');
+const featuredCount = projects.filter((p) => p.data.featured).length;
 
-// Skills ordered by how often they appear, then alphabetically.
-const counts = new Map<string, number>();
-projects.forEach((p) => p.data.skills.forEach((s) => counts.set(s, (counts.get(s) ?? 0) + 1)));
-const skills = [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b));
+// Areas in their fixed order, with how many projects use each (unused areas are left out).
+const areas = AREAS.map((a) => ({ name: a, count: projects.filter((p) => p.data.areas.includes(a)).length })).filter((a) => a.count > 0);
 
 const employers = [...new Set(projects.map((p) => employerLabel(p.data.employer)))];
-const companies = employers.filter((e) => e !== 'Personal');
+// Only real employers count ("Personal" and "Various" are not companies).
+const companies = employers.filter((e) => e !== 'Personal' && e !== 'Various');
 const linkedin = site.socials.find((s) => s.label === 'LinkedIn');
 ---
 
@@ -38,11 +39,11 @@ const linkedin = site.socials.find((s) => s.label === 'LinkedIn');
     </section>
 
     <div data-project-count><Divider label="Projects" count={projects.length} /></div>
-    <SkillFilter skills={skills} employers={employers} />
+    <SkillFilter areas={areas} employers={employers} />
 
-    <ul class="grid">
+    <ul class="grid" id="project-grid">
       {projects.map((p, i) => (
-        <li data-filter-item data-skills={p.data.skills.join('|')} data-employer={employerLabel(p.data.employer)}>
+        <li data-filter-item data-areas={p.data.areas.join('|')} data-employer={employerLabel(p.data.employer)} data-rest={p.data.featured ? undefined : ''}>
           <ProjectCard
             href={pageUrl(`engineering/${p.id}`)}
             id={displayId('ENG', i)}
@@ -57,6 +58,13 @@ const linkedin = site.socials.find((s) => s.label === 'LinkedIn');
         </li>
       ))}
     </ul>
+    {featuredCount > 0 && featuredCount < projects.length && (
+      <div class="show-all" hidden data-show-all>
+        <button type="button" class="btn" aria-controls="project-grid" aria-expanded="false">
+          Show all {projects.length} projects ↓
+        </button>
+      </div>
+    )}
 
     <div style="margin-top:56px"><Divider label="About" /></div>
     <About />

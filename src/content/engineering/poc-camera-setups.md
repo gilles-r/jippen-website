@@ -4,10 +4,11 @@ summary: From customer visit to installed camera rig, so a customer can see whet
 employer: Robovision
 period: 2021 – 2024
 role: Hardware engineer
-skills: [Machine vision, Optics, Fusion 360, 3D printing, On-site installation]
+areas: [Vision & optics, Design & 3D printing]
+tools: [Fusion 360, FDM printing]
 cover: ../../assets/engineering/poc-rig.jpg
 coverAlt: Aluminium frame with cameras and lighting above a conveyor belt
-order: 3
+order: 7
 ---
 
 Capture what the customer needs, then work out camera, lens and lighting within their constraints.

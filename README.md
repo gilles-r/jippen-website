@@ -28,7 +28,13 @@ npm run check      # type-check
 (`my-robot.md` → `/engineering/my-robot/`). Field reference: `src/content.config.ts`.
 
 - `employer: personal` shows a "Personal" tag; anything else is shown as the company name.
-- `order: 1` controls position (lowest first). IDs like ENG-01 follow this order.
+- `areas` (required): one or more of the 7 skill areas in `src/lib/areas.ts`; these are the filter.
+- `tools`: tools and languages, shown as plain labels in the detail view.
+- `role` / `result`: one line each in the detail view (leave `role` out for personal projects).
+- `featured: true`: shown at the top; the rest sits behind "Show all". Keep it to about 6.
+- `order: 1` controls position (lowest first, featured always first). IDs like ENG-01 follow this order.
+- `gallery`: extra photos; with a cover they become a slideshow in the detail view (music too).
+- The Toolbox in About lives in `src/site.config.ts` (`about.toolbox`, one line per area).
 - `cover` is optional; without it the card shows a typographic panel. `coverAlt` is required with a cover.
 - `draft: true` hides it from the live site (still visible in `npm run dev`).
 - Keep `summary` to one or two short sentences; the body below the `---` is the detail text.

@@ -20,6 +20,17 @@ const a = site.about;
     </blockquote>
     <ul class="chips" aria-label="Characteristics">{a.traits.map((t) => <li class="chip">{t}</li>)}</ul>
     <p class="dim">{a.values}</p>
+    <div class="toolbox">
+      <h3>Toolbox</h3>
+      <dl>
+        {Object.entries(a.toolbox).map(([area, tools]) => (
+          <div>
+            <dt><button type="button" class="tb-area" data-set-area={area} title={`Show ${area} projects`}>{area} →</button></dt>
+            <dd>{tools.join(' · ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
     <div class="about-cols">
       <div>
         <h3>Career</h3>

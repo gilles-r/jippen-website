@@ -1,8 +1,10 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { AREAS } from './lib/areas';
 
 const link = z.object({ label: z.string(), url: z.url() });
+const galleryItem = (image: () => any) => z.object({ src: image(), alt: z.string(), caption: z.string().optional(), credit: z.string().optional() });
 
 const engineering = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/engineering' }),
@@ -16,14 +18,24 @@ const engineering = defineCollection({
         employer: z.string().default('personal'),
         /** Free text, e.g. "2022 – 2024" or 2025. */
         period: z.coerce.string().optional(),
+        /** What Gilles did. Leave out for personal projects. */
         role: z.string().optional(),
-        skills: z.array(z.string()).default([]),
+        /** The outcome in one line, ideally with a number. */
+        result: z.string().optional(),
+        /** Skill areas (the filter). One or more of the 7 names in src/lib/areas.ts. */
+        areas: z.array(z.enum(AREAS)).min(1),
+        /** Tools and languages used, shown as plain labels in the detail view. */
+        tools: z.array(z.string()).default([]),
+        /** Shown at the top of the engineering page; the rest sits behind "Show all". */
+        featured: z.boolean().default(false),
         /** Optional. Without a cover the card shows a typographic panel. */
         cover: image().optional(),
         coverAlt: z.string().optional(),
-        gallery: z.array(z.object({ src: image(), alt: z.string(), caption: z.string().optional() })).default([]),
+        /** Optional caption under the cover in the detail view (e.g. "Illustrative photo"). */
+        coverCaption: z.string().optional(),
+        gallery: z.array(galleryItem(image)).default([]),
         links: z.array(link).default([]),
-        /** Lower numbers come first. */
+        /** Lower numbers come first (featured projects always before the rest). */
         order: z.number().optional(),
         draft: z.boolean().default(false),
       })
@@ -60,6 +72,7 @@ const music = defineCollection({
         credit: z.string().optional(),
         /** Wide header image for the detail view. */
         banner: image().optional(),
+        gallery: z.array(galleryItem(image)).default([]),
         embeds: z.array(embed).default([]),
         links: z.array(link).default([]),
         order: z.number().optional(),

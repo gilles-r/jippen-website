@@ -7,7 +7,13 @@
 <dialog class="modal" id="project-modal" aria-labelledby="modal-label">
   <div class="modal-bar">
     <span class="label" id="modal-label"></span>
-    <button type="button" class="modal-close">Close [Esc]</button>
+    <span class="modal-actions">
+      <span class="modal-nav" hidden>
+        <button type="button" class="modal-btn" data-nav="-1" aria-label="Previous project" title="Previous project (←)">‹</button>
+        <button type="button" class="modal-btn" data-nav="1" aria-label="Next project" title="Next project (→)">›</button>
+      </span>
+      <button type="button" class="modal-close">Close<span class="key"> [Esc]</span></button>
+    </span>
   </div>
   <div class="modal-content"></div>
 </dialog>
@@ -17,6 +23,26 @@
   const content = dialog.querySelector('.modal-content') as HTMLElement;
   const label = dialog.querySelector('#modal-label') as HTMLElement;
   const closeBtn = dialog.querySelector('.modal-close') as HTMLButtonElement;
+  const nav = dialog.querySelector('.modal-nav') as HTMLElement;
+  let current = '';
+
+  // Projects to browse: the cards currently visible on the page (respects filters and "Show all"), in page order.
+  const browseList = () => {
+    const seen = new Set<string>();
+    return [...document.querySelectorAll<HTMLAnchorElement>('a[data-modal-link]')]
+      .filter((a) => !dialog.contains(a) && a.offsetParent !== null)
+      .map((a) => a.href)
+      .filter((h) => !seen.has(h) && seen.add(h));
+  };
+
+  function go(dir: number) {
+    const list = browseList();
+    if (list.length < 2) return;
+    const i = list.indexOf(current);
+    const next = list[(i + dir + list.length) % list.length]; // wraps around at the ends
+    history.replaceState({ modal: next }, '', next); // one Back still closes the popup
+    open(next, false);
+  }
   type Entry = { html: string; title: string; section: string; label: string };
   const cache = new Map<string, Entry>();
   const baseTitle = document.title;
@@ -42,7 +68,9 @@
   }
 
   async function open(href: string, push: boolean) {
-    lastFocus = document.activeElement as HTMLElement;
+    if (!dialog.open) lastFocus = document.activeElement as HTMLElement;
+    current = href;
+    nav.hidden = browseList().length < 2;
     content.innerHTML = '<p class="modal-loading label">Loading…</p>';
     label.textContent = '';
     if (!dialog.open) dialog.showModal();
@@ -53,12 +81,13 @@
     }
     try {
       const entry = await load(href);
+      if (href !== current) return; // the visitor already moved on to another project
       content.innerHTML = entry.html;
       label.textContent = entry.label;
       dialog.dataset.section = entry.section;
       document.title = entry.title;
       dialog.scrollTop = 0;
-      closeBtn.focus();
+      if (!dialog.contains(document.activeElement) || document.activeElement === document.body) closeBtn.focus();
     } catch {
       location.href = href; // fall back to a normal page load
     }
@@ -79,6 +108,29 @@
   });
 
   closeBtn.addEventListener('click', () => dialog.close());
+  nav.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-nav]');
+    if (b) go(Number(b.dataset.nav));
+  });
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.target as Element).closest('input, textarea, select, iframe')) return;
+    e.preventDefault();
+    go(e.key === 'ArrowLeft' ? -1 : 1);
+  });
+
+  // Horizontal swipe anywhere in the popup except on a photo slideshow (that swipes photos).
+  let start: { x: number; y: number } | null = null;
+  dialog.addEventListener('touchstart', (e) => {
+    start = (e.target as Element).closest('[data-slideshow]') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  dialog.addEventListener('touchend', (e) => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    start = null;
+  }, { passive: true });
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close(); // click on backdrop
   });

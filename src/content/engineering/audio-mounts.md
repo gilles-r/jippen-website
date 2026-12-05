@@ -2,7 +2,8 @@
 title: Audio gear mounts
 summary: Printed brackets that put an audio interface and a pedalboard patch bay where they belong.
 employer: personal
-skills: [Fusion 360, 3D printing]
+areas: [Design & 3D printing]
+tools: [Fusion 360, FDM printing]
 cover: ../../assets/engineering/audio-mount.jpg
 coverAlt: Orange printed bracket holding an audio interface under a desk
 gallery:

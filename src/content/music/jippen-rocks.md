@@ -11,5 +11,7 @@ links:
     url: https://www.instagram.com/jippenrocks/
   - label: TikTok
     url: https://www.tiktok.com/@jippenrocks
+  - label: YouTube
+    url: https://www.youtube.com/@jippenrocks
 order: 2
 ---
