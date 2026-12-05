@@ -57,14 +57,19 @@ const linkedin = site.socials.find((s) => s.label === 'LinkedIn');
           />
         </li>
       ))}
+      {featuredCount > 0 && featuredCount < projects.length && (
+        <li class="more-item" hidden data-show-all>
+          <button type="button" class="card frame more-card" aria-controls="project-grid" aria-expanded="false">
+            <span class="bar"><span class="id">MORE</span><span class="label">{String(projects.length - featuredCount).padStart(2, '0')} projects</span></span>
+            <span class="more-fill" aria-hidden="true" data-more-big>+{projects.length - featuredCount}</span>
+            <span class="body">
+              <span class="h3" data-more-title>Show all {projects.length} projects ↓</span>
+              <span class="p" data-more-text>Smaller jobs, tools and side projects.</span>
+            </span>
+          </button>
+        </li>
+      )}
     </ul>
-    {featuredCount > 0 && featuredCount < projects.length && (
-      <div class="show-all" hidden data-show-all>
-        <button type="button" class="btn" aria-controls="project-grid" aria-expanded="false">
-          Show all {projects.length} projects ↓
-        </button>
-      </div>
-    )}
 
     <div style="margin-top:56px"><Divider label="About" /></div>
     <About />

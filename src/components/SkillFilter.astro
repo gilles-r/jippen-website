@@ -37,6 +37,10 @@ const { areas, employers } = Astro.props;
     const activeCount = root.querySelector<HTMLElement>('[data-filter-active]')!;
     const showAll = document.querySelector<HTMLElement>('[data-show-all]');
     const showAllBtn = showAll?.querySelector('button');
+    const moreBig = showAll?.querySelector<HTMLElement>('[data-more-big]');
+    const moreTitle = showAll?.querySelector<HTMLElement>('[data-more-title]');
+    const moreText = showAll?.querySelector<HTMLElement>('[data-more-text]');
+    const restCount = items.filter((li) => li.hasAttribute('data-rest')).length;
 
     // Desktop: always open (the summary is hidden). Phones: folded until tapped.
     const wide = matchMedia('(min-width: 760px)');
@@ -85,7 +89,9 @@ const { areas, employers } = Astro.props;
       if (showAll && showAllBtn) {
         showAll.hidden = active; // filtering already searches everything
         showAllBtn.setAttribute('aria-expanded', String(expanded));
-        showAllBtn.textContent = expanded ? 'Show featured only ↑' : `Show all ${items.length} projects ↓`;
+        if (moreBig) moreBig.textContent = expanded ? '↑' : `+${restCount}`;
+        if (moreTitle) moreTitle.textContent = expanded ? 'Show featured only ↑' : `Show all ${items.length} projects ↓`;
+        if (moreText) moreText.textContent = expanded ? `Back to the ${items.length - restCount} featured projects.` : 'Smaller jobs, tools and side projects.';
       }
       syncUrl();
     };
